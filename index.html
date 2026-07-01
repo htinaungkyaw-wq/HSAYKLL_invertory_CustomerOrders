@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="my" class="h-full bg-slate-900 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShweSeller - Profit & Capital Ledger</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Noto Sans Myanmar & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Myanmar:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+        }
+        /* Custom Scrollbar for modern feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-full flex flex-col bg-gradient-to-tr from-slate-950 via-slate-900 to-indigo-950">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-40 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-amber-500 flex items-center justify-center shadow-lg shadow-emerald-500/10">
+                    <i class="fa-solid fa-coins text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-emerald-400 to-amber-400 bg-clip-text text-transparent">
+                        ShweSeller
+                    </h1>
+                    <p class="text-xs text-slate-400">Profit & Capital Ledger • အမြတ်နှင့် အရင်း တွက်စနစ်</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <button onclick="exportData()" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition flex items-center gap-1.5 touch-manipulation">
+                    <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Export</span>
+                </button>
+                <button onclick="confirmReset()" class="px-3 py-1.5 text-xs font-semibold bg-red-950/40 hover:bg-red-900/40 text-red-400 border border-red-900/50 rounded-lg transition flex items-center gap-1.5 touch-manipulation">
+                    <i class="fa-solid fa-arrow-rotate-left"></i> <span class="hidden sm:inline">Reset</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- STATS OVERVIEW CARDS -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Card 1: Total Capital -->
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between shadow-xl backdrop-blur-sm relative overflow-hidden group">
+                <div class="absolute -top-4 -right-4 w-12 h-12 bg-indigo-500/10 rounded-full blur-xl transition group-hover:scale-150"></div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Total Capital</span>
+                    <h3 class="text-xxs sm:text-xs text-slate-400 mt-0.5">ရင်းနှီးငွေ (စနစ်ထဲရှိသမျှ)</h3>
+                </div>
+                <div class="mt-4">
+                    <span class="text-lg sm:text-2xl font-bold text-slate-50 tracking-tight" id="stat-total-capital">0</span>
+                    <span class="text-xs font-bold text-slate-400 ml-1">MMK</span>
+                    <div class="text-xxs text-indigo-300/80 mt-1" id="stat-inventory-count">0 items registered</div>
+                </div>
+            </div>
+
+            <!-- Card 2: Total Sales -->
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between shadow-xl backdrop-blur-sm relative overflow-hidden group">
+                <div class="absolute -top-4 -right-4 w-12 h-12 bg-amber-500/10 rounded-full blur-xl transition group-hover:scale-150"></div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Total Sales</span>
+                    <h3 class="text-xxs sm:text-xs text-slate-400 mt-0.5">ရောင်းရငွေ (ဝယ်ယူပြီးသမျှ)</h3>
+                </div>
+                <div class="mt-4">
+                    <span class="text-lg sm:text-2xl font-bold text-slate-50 tracking-tight" id="stat-total-sales">0</span>
+                    <span class="text-xs font-bold text-slate-400 ml-1">MMK</span>
+                    <div class="text-xxs text-amber-300/80 mt-1" id="stat-orders-count">0 customer transactions</div>
+                </div>
+            </div>
+
+            <!-- Card 3: Net Profit -->
+            <div class="bg-slate-900/60 border border-emerald-800/50 rounded-2xl p-4 flex flex-col justify-between shadow-xl backdrop-blur-sm relative overflow-hidden group">
+                <div class="absolute -top-4 -right-4 w-12 h-12 bg-emerald-500/15 rounded-full blur-xl transition group-hover:scale-150"></div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400 font-bold">Net Profit</span>
+                    <h3 class="text-xxs sm:text-xs text-slate-400 mt-0.5">ရရှိပြီးအမြတ် (အသားတင်)</h3>
+                </div>
+                <div class="mt-4">
+                    <span class="text-lg sm:text-2xl font-extrabold text-emerald-400 tracking-tight" id="stat-net-profit">0</span>
+                    <span class="text-xs font-bold text-emerald-500 ml-1">MMK</span>
+                    <div class="text-xxs text-emerald-300/85 mt-1 flex items-center gap-1">
+                        <i class="fa-solid fa-chart-line"></i> Margin: <span id="stat-profit-margin">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: Average Profit -->
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between shadow-xl backdrop-blur-sm relative overflow-hidden group">
+                <div class="absolute -top-4 -right-4 w-12 h-12 bg-slate-500/10 rounded-full blur-xl transition group-hover:scale-150"></div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Avg Profit/Item</span>
+                    <h3 class="text-xxs sm:text-xs text-slate-400 mt-0.5">တစ်ပစ္စည်းချင်း ပျှမ်းမျှအမြတ်</h3>
+                </div>
+                <div class="mt-4">
+                    <span class="text-lg sm:text-2xl font-bold text-slate-50 tracking-tight" id="stat-avg-profit">0</span>
+                    <span class="text-xs font-bold text-slate-400 ml-1">MMK</span>
+                    <div class="text-xxs text-slate-400 mt-1">Calculated from dynamic records</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="flex space-x-1 bg-slate-950/80 p-1.5 rounded-xl border border-slate-800">
+            <button onclick="switchTab('inventory-tab')" id="btn-inventory-tab" class="tab-btn flex-1 py-3 text-center text-sm font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 text-emerald-400 bg-slate-800/70 shadow-sm">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <span class="inline">Inventory <span class="text-xs font-normal">(ပစ္စည်းစာရင်း)</span></span>
+            </button>
+            <button onclick="switchTab('orders-tab')" id="btn-orders-tab" class="tab-btn flex-1 py-3 text-center text-sm font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 text-slate-400 hover:bg-slate-900 hover:text-slate-200">
+                <i class="fa-solid fa-receipt"></i>
+                <span class="inline">Customer Orders <span class="text-xs font-normal">(ဝယ်သူစာရင်း)</span></span>
+            </button>
+        </nav>
+
+        <!-- TAB CONTENT 1: INVENTORY MANAGER -->
+        <section id="inventory-tab" class="tab-pane space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Add New Product Form -->
+                <div class="lg:col-span-4 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center space-x-2 border-b border-slate-800 pb-3">
+                        <i class="fa-solid fa-plus-circle text-emerald-400 text-lg"></i>
+                        <h2 class="font-bold text-slate-100 text-sm sm:text-base">Add New Product (ပစ္စည်းအသစ်ထည့်ရန်)</h2>
+                    </div>
+
+                    <form id="product-form" onsubmit="saveProduct(event)" class="space-y-4">
+                        <!-- Product Name -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Product Name (ပစ္စည်းအမည်) *</label>
+                            <input type="text" id="p-name" required placeholder="e.g., Pearl Necklace" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- Capital Cost -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Capital (ဝယ်ရင်းဈေး) *</label>
+                                <div class="relative">
+                                    <input type="number" id="p-capital" required min="0" placeholder="0" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl pl-4 pr-10 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-bold">MMK</span>
+                                </div>
+                            </div>
+                            <!-- Selling Price -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Selling Price (ရောင်းဈေး) *</label>
+                                <div class="relative">
+                                    <input type="number" id="p-price" required min="0" placeholder="0" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl pl-4 pr-10 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-bold">MMK</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- Size -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Size (ဆိုဒ်)</label>
+                                <input type="text" id="p-size" placeholder="e.g., XL / 12" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+                            </div>
+                            <!-- Color -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Color (အရောင်)</label>
+                                <input type="text" id="p-color" placeholder="e.g., White" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-emerald-950/20 active:scale-[0.98] transition duration-150 flex items-center justify-center gap-2 mt-2 touch-manipulation">
+                            <i class="fa-solid fa-plus-circle"></i> Add to Inventory (စာရင်းသွင်းမည်)
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Inventory List View -->
+                <div class="lg:col-span-8 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col h-[520px]">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-clipboard-list text-slate-400 text-lg"></i>
+                            <h2 class="font-bold text-slate-100 text-sm sm:text-base">Registered Products (စုစုပေါင်းပစ္စည်းများ)</h2>
+                        </div>
+                        <span id="inventory-badge" class="bg-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-full font-bold">0 Items</span>
+                    </div>
+
+                    <!-- Search bar -->
+                    <div class="mb-4 relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="inventory-search" oninput="renderInventory()" placeholder="ပစ္စည်းအမည်ဖြင့် ရှာရန်..." class="w-full bg-slate-950/80 border border-slate-800 focus:border-emerald-500 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-100 placeholder-slate-600 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+                    </div>
+
+                    <!-- List Container (Scrollable) -->
+                    <div id="inventory-list" class="flex-grow overflow-y-auto space-y-2 pr-1">
+                        <!-- Dynamic items will be generated here -->
+                        <div class="text-center py-12 text-slate-500">
+                            <i class="fa-solid fa-boxes-packing text-4xl mb-3 block opacity-40"></i>
+                            <p class="text-sm">No products in inventory yet.</p>
+                            <p class="text-xs mt-1">Add some products above to get started!</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TAB CONTENT 2: CUSTOMER ORDERS & MULTI-QTY SELECTOR -->
+        <section id="orders-tab" class="tab-pane hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Order Builder (Page 2 Interactive Feature) -->
+                <div class="lg:col-span-5 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center space-x-2 border-b border-slate-800 pb-3">
+                        <i class="fa-solid fa-cart-plus text-amber-400 text-lg"></i>
+                        <h2 class="font-bold text-slate-100 text-sm sm:text-base">New Customer Order (ဝယ်သူအော်ဒါအသစ်)</h2>
+                    </div>
+
+                    <form id="order-form" onsubmit="saveOrder(event)" class="space-y-4">
+                        <!-- Customer Name -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Customer Name (ဝယ်သူအမည်) *</label>
+                            <input type="text" id="o-customer" required placeholder="e.g., Ma Su Su" class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:ring-1 focus:ring-amber-500 outline-none transition">
+                        </div>
+
+                        <!-- Qty Selector / Product Selection Cards (Touch-friendly/Mobile-friendly) -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Select Products & Quantities</label>
+                                <span class="text-xxs text-slate-400 bg-slate-800 px-2 py-0.5 rounded-md">ဝယ်ယူသည့်ပစ္စည်းများနှင့် အရေအတွက် ရွေးရန်</span>
+                            </div>
+                            
+                            <!-- Dynamic selector container with built-in styling -->
+                            <div id="order-selector-container" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 max-h-[280px] overflow-y-auto space-y-2">
+                                <!-- Dynamic List of products with quantity adjustment keys -->
+                            </div>
+                            <p class="text-xxs text-slate-500 mt-1.5 italic">** If a product is not listed, add it in the Inventory Tab first.</p>
+                        </div>
+
+                        <!-- Dynamic Calculations Preview Box -->
+                        <div class="bg-amber-950/20 border border-amber-900/40 rounded-xl p-4 space-y-2">
+                            <span class="text-xxs font-semibold uppercase tracking-widest text-amber-400 block border-b border-amber-900/30 pb-1 mb-2">Order Preview (တွက်ချက်မှုအကြိုကြည့်ရန်)</span>
+                            <div class="flex justify-between text-xs text-slate-300">
+                                <span>Selected Items:</span>
+                                <span class="font-semibold text-slate-100" id="preview-items-count">0 items</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-slate-300">
+                                <span>Total Capital (ရင်းနှီးငွေ):</span>
+                                <span class="font-semibold text-indigo-400" id="preview-total-capital">0 MMK</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-slate-300">
+                                <span>Total Selling Price (ရောင်းဈေး):</span>
+                                <span class="font-semibold text-amber-400" id="preview-total-sales">0 MMK</span>
+                            </div>
+                            <div class="flex justify-between text-sm text-slate-100 font-bold pt-1.5 border-t border-amber-950/80">
+                                <span class="text-emerald-400">Estimated Profit (အမြတ်):</span>
+                                <span class="text-emerald-400" id="preview-total-profit">0 MMK</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-950 font-bold py-3 px-4 rounded-xl shadow-lg shadow-amber-950/20 active:scale-[0.98] transition duration-150 flex items-center justify-center gap-2 touch-manipulation">
+                            <i class="fa-solid fa-cash-register"></i> Save Order & Check Out (အော်ဒါတွက်ပြီးသိမ်းမည်)
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Ledger list of orders -->
+                <div class="lg:col-span-7 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col h-[580px]">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-list-check text-slate-400 text-lg"></i>
+                            <h2 class="font-bold text-slate-100 text-sm sm:text-base">Sales Ledger (ဝယ်သူစာရင်းများနှင့် တွက်ချက်မှုမှတ်တမ်း)</h2>
+                        </div>
+                        <span id="sales-ledger-badge" class="bg-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-full font-bold">0 Sales</span>
+                    </div>
+
+                    <p class="text-xs text-slate-400 mb-4">A comprehensive record of all transactions, capital, and direct profit.</p>
+
+                    <!-- Ledger Container -->
+                    <div id="ledger-list" class="flex-grow overflow-y-auto space-y-4 pr-1">
+                        <!-- Dynamic completed orders will display here -->
+                        <div class="text-center py-16 text-slate-500">
+                            <i class="fa-solid fa-receipt text-4xl mb-3 block opacity-40"></i>
+                            <p class="text-sm">No sales processed today.</p>
+                            <p class="text-xs mt-1">Create an order on the left panel!</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mt-auto border-t border-slate-800/80 bg-slate-950/90 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p>© 2026 ShweSeller • Engineered for Premium Online Shop Bookkeeping</p>
+            <p class="flex items-center gap-1.5"><i class="fa-solid fa-heart text-red-500 animate-pulse"></i> Built beautifully for Burmese Business Owners</p>
+        </div>
+    </footer>
+
+    <!-- ALERT TOAST CONTAINER (No raw window alerts) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 bg-slate-900 border border-slate-800 px-5 py-3.5 rounded-xl shadow-2xl max-w-sm w-[90%] pointer-events-none">
+        <div id="toast-icon" class="w-8 h-8 rounded-lg flex items-center justify-center text-white bg-emerald-500">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+            <h4 id="toast-title" class="text-xs font-bold text-slate-100">Toast Title</h4>
+            <p id="toast-message" class="text-xxs text-slate-400 mt-0.5">Toast helper descriptive text details.</p>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION OVERLAY (Sleek UI popup) -->
+    <div id="confirm-overlay" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl transform scale-95 transition-all space-y-4">
+            <div class="w-12 h-12 rounded-xl bg-red-950/50 border border-red-900/50 flex items-center justify-center text-red-400 mx-auto">
+                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+            </div>
+            <div class="text-center space-y-1">
+                <h3 class="text-base font-bold text-slate-100">Reset All Records?</h3>
+                <p class="text-xs text-slate-400">ဒေတာအားလုံးဖျက်ပြီး ပြန်စချင်တာ သေချာပါသလား? This action cannot be undone.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl transition touch-manipulation">
+                    Cancel (ပြန်ထွက်ရန်)
+                </button>
+                <button onclick="resetSystemData()" class="px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-red-950/30 transition touch-manipulation">
+                    Yes, Reset (အားလုံးဖျက်မည်)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT SYSTEM CONTROLLER -->
+    <script>
+        // Core Storage States
+        let inventory = [];
+        let orders = [];
+        let orderQuantities = {}; // Tracks temporary item quantities in new order selector
+
+        // Initialization on Load
+        window.onload = function() {
+            loadFromLocalStorage();
+            renderInventory();
+            renderOrderSelector();
+            renderOrders();
+            updateGlobalMetrics();
+        };
+
+        // Tab Switcher
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-pane').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn flex-1 py-3 text-center text-sm font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 text-slate-400 hover:bg-slate-900/50 hover:text-slate-200";
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            
+            if (tabId === 'inventory-tab') {
+                activeBtn.className = "tab-btn flex-1 py-3 text-center text-sm font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 text-emerald-400 bg-slate-800/70 shadow-sm border border-slate-800";
+            } else {
+                activeBtn.className = "tab-btn flex-1 py-3 text-center text-sm font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 text-amber-400 bg-slate-800/70 shadow-sm border border-slate-800";
+                // Reset temporary quantities and refresh selector view on tab change
+                orderQuantities = {};
+                renderOrderSelector();
+                updateOrderPreview();
+            }
+        }
+
+        // Render Inventory List
+        function renderInventory() {
+            const container = document.getElementById('inventory-list');
+            const searchVal = document.getElementById('inventory-search').value.toLowerCase();
+            const badge = document.getElementById('inventory-badge');
+            
+            // Filter products
+            const filtered = inventory.filter(item => item.name.toLowerCase().includes(searchVal));
+            badge.innerText = `${filtered.length} Item${filtered.length !== 1 ? 's' : ''}`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 text-slate-500">
+                        <i class="fa-solid fa-filter text-4xl mb-3 block opacity-30"></i>
+                        <p class="text-sm">No items match your search.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => `
+                <div class="bg-slate-950/75 hover:bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 flex items-center justify-between transition gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-slate-100 text-sm">${escapeHTML(item.name)}</span>
+                            ${item.size ? `<span class="bg-slate-800 text-xxs text-slate-300 px-1.5 py-0.5 rounded">Size: ${escapeHTML(item.size)}</span>` : ''}
+                            ${item.color ? `<span class="bg-slate-800 text-xxs text-slate-300 px-1.5 py-0.5 rounded">Color: ${escapeHTML(item.color)}</span>` : ''}
+                        </div>
+                        <div class="text-xxs text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span class="text-indigo-400">Capital (ရင်း): ${formatNumber(item.capital)} MMK</span>
+                            <span class="text-slate-500">•</span>
+                            <span class="text-amber-400">Selling (ရောင်း): ${formatNumber(item.price)} MMK</span>
+                            <span class="text-slate-500">•</span>
+                            <span class="text-emerald-400 font-semibold">Profit (မြတ်): ${formatNumber(item.price - item.capital)} MMK</span>
+                        </div>
+                    </div>
+                    <button onclick="deleteProduct('${item.id}')" class="w-8 h-8 rounded-lg bg-slate-900/80 hover:bg-red-950/30 text-slate-500 hover:text-red-400 flex items-center justify-center transition border border-slate-800 hover:border-red-900/50 touch-manipulation">
+                        <i class="fa-regular fa-trash-can text-sm"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Render Selector with +/- Quantities (Customer Order Panel)
+        function renderOrderSelector() {
+            const container = document.getElementById('order-selector-container');
+            
+            if (inventory.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-500">
+                        <p class="text-xs">No products in inventory yet.</p>
+                        <p class="text-xxs mt-0.5">Please add them in the first tab.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = inventory.map(item => {
+                const qty = orderQuantities[item.id] || 0;
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition">
+                        <div class="flex-grow pr-3">
+                            <div class="text-xs font-semibold text-slate-100 flex items-center flex-wrap gap-1">
+                                <span>${escapeHTML(item.name)}</span>
+                                ${item.size || item.color ? `<span class="text-xxs text-slate-400">(${escapeHTML(item.size || '_')} / ${escapeHTML(item.color || '_')})</span>` : ''}
+                            </div>
+                            <div class="text-xxs text-slate-400 mt-0.5">
+                                Capital: <span class="text-slate-300 font-medium">${formatNumber(item.capital)}</span> • 
+                                Selling: <span class="text-amber-400 font-bold">${formatNumber(item.price)} MMK</span>
+                            </div>
+                        </div>
+
+                        <!-- Touch-friendly Quantity Adjuster Controls -->
+                        <div class="flex items-center space-x-2 shrink-0">
+                            <button type="button" onclick="adjustQty('${item.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-300 font-bold flex items-center justify-center border border-slate-800 active:scale-95 transition select-none touch-manipulation">
+                                <i class="fa-solid fa-minus text-xxs"></i>
+                            </button>
+                            
+                            <span class="w-8 text-center text-xs font-bold ${qty > 0 ? 'text-amber-400 scale-110' : 'text-slate-500'} transition-all">${qty}</span>
+                            
+                            <button type="button" onclick="adjustQty('${item.id}', 1)" class="w-8 h-8 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-300 font-bold flex items-center justify-center border border-slate-800 active:scale-95 transition select-none touch-manipulation">
+                                <i class="fa-solid fa-plus text-xxs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Adjust Qty Function
+        function adjustQty(productId, amount) {
+            const currentQty = orderQuantities[productId] || 0;
+            const newQty = Math.max(0, currentQty + amount);
+            
+            if (newQty === 0) {
+                delete orderQuantities[productId];
+            } else {
+                orderQuantities[productId] = newQty;
+            }
+            
+            renderOrderSelector();
+            updateOrderPreview();
+        }
+
+        // Calculate and Update Order Preview Box
+        function updateOrderPreview() {
+            let totalItems = 0;
+            let totalCapital = 0;
+            let totalSales = 0;
+
+            Object.entries(orderQuantities).forEach(([prodId, qty]) => {
+                const prod = inventory.find(i => i.id === prodId);
+                if (prod && qty > 0) {
+                    totalItems += qty;
+                    totalCapital += prod.capital * qty;
+                    totalSales += prod.price * qty;
+                }
+            });
+
+            const totalProfit = totalSales - totalCapital;
+
+            document.getElementById('preview-items-count').innerText = `${totalItems} item${totalItems !== 1 ? 's' : ''}`;
+            document.getElementById('preview-total-capital').innerText = `${formatNumber(totalCapital)} MMK`;
+            document.getElementById('preview-total-sales').innerText = `${formatNumber(totalSales)} MMK`;
+            
+            const profitEl = document.getElementById('preview-total-profit');
+            profitEl.innerText = `${formatNumber(totalProfit)} MMK`;
+            if (totalProfit >= 0) {
+                profitEl.className = "text-emerald-400 font-bold";
+            } else {
+                profitEl.className = "text-red-400 font-bold";
+            }
+        }
+
+        // Add Product Submit Form
+        function saveProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('p-name').value.trim();
+            const capital = parseFloat(document.getElementById('p-capital').value);
+            const price = parseFloat(document.getElementById('p-price').value);
+            const size = document.getElementById('p-size').value.trim();
+            const color = document.getElementById('p-color').value.trim();
+
+            if (!name || isNaN(capital) || isNaN(price)) {
+                showToast("Error", "Required fields are missing!", "bg-red-500", "fa-solid fa-triangle-exclamation");
+                return;
+            }
+
+            const newProduct = {
+                id: 'prod_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                name,
+                capital,
+                price,
+                size: size || '_',
+                color: color || '_'
+            };
+
+            inventory.unshift(newProduct);
+            saveToLocalStorage();
+            
+            // Reset input values
+            document.getElementById('product-form').reset();
+            
+            renderInventory();
+            renderOrderSelector();
+            updateGlobalMetrics();
+            
+            showToast("Success Added!", `${name} added successfully.`, "bg-emerald-500", "fa-solid fa-circle-check");
+        }
+
+        // Delete Product
+        function deleteProduct(productId) {
+            const p = inventory.find(i => i.id === productId);
+            if (!p) return;
+            
+            inventory = inventory.filter(i => i.id !== productId);
+            // Clean up selections
+            delete orderQuantities[productId];
+
+            saveToLocalStorage();
+            renderInventory();
+            renderOrderSelector();
+            updateOrderPreview();
+            updateGlobalMetrics();
+            
+            showToast("Item Removed", `${p.name} deleted from inventory.`, "bg-amber-500", "fa-solid fa-trash-can");
+        }
+
+        // Submit New Order
+        function saveOrder(e) {
+            e.preventDefault();
+            const customerName = document.getElementById('o-customer').value.trim();
+            
+            if (!customerName) {
+                showToast("Missing Name", "Customer Name is required.", "bg-red-500", "fa-solid fa-triangle-exclamation");
+                return;
+            }
+
+            // Gather products
+            const selectedItems = [];
+            let totalCapital = 0;
+            let totalSales = 0;
+
+            Object.entries(orderQuantities).forEach(([prodId, qty]) => {
+                const prod = inventory.find(i => i.id === prodId);
+                if (prod && qty > 0) {
+                    selectedItems.push({
+                        id: prod.id,
+                        name: prod.name,
+                        size: prod.size,
+                        color: prod.color,
+                        capital: prod.capital,
+                        price: prod.price,
+                        qty: qty
+                    });
+                    totalCapital += prod.capital * qty;
+                    totalSales += prod.price * qty;
+                }
+            });
+
+            if (selectedItems.length === 0) {
+                showToast("Select Products", "Choose at least 1 product with quantity.", "bg-red-500", "fa-solid fa-triangle-exclamation");
+                return;
+            }
+
+            const totalProfit = totalSales - totalCapital;
+
+            const newOrder = {
+                id: 'order_' + Date.now(),
+                customerName,
+                timestamp: new Date().toLocaleString(),
+                items: selectedItems,
+                totalCapital,
+                totalSales,
+                totalProfit
+            };
+
+            orders.unshift(newOrder);
+            saveToLocalStorage();
+
+            // Reset selection structures
+            orderQuantities = {};
+            document.getElementById('order-form').reset();
+            
+            renderOrderSelector();
+            updateOrderPreview();
+            renderOrders();
+            updateGlobalMetrics();
+
+            showToast("Order Saved!", `Transaction saved for ${customerName}.`, "bg-emerald-500", "fa-solid fa-circle-check");
+        }
+
+        // Render Sales Ledger List
+        function renderOrders() {
+            const container = document.getElementById('ledger-list');
+            const badge = document.getElementById('sales-ledger-badge');
+
+            badge.innerText = `${orders.length} Sale${orders.length !== 1 ? 's' : ''}`;
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 text-slate-500">
+                        <i class="fa-solid fa-receipt text-4xl mb-3 block opacity-30"></i>
+                        <p class="text-sm">No sales processed today.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = orders.map(order => {
+                // Generate purchased items list
+                const itemsHtml = order.items.map(item => `
+                    <div class="flex justify-between items-center bg-slate-950/60 border border-slate-800/40 p-2 rounded-lg text-xxs">
+                        <div class="space-y-0.5">
+                            <span class="font-bold text-slate-200">${escapeHTML(item.name)}</span>
+                            <span class="text-slate-500">(${escapeHTML(item.size)} / ${escapeHTML(item.color)})</span>
+                            <div class="text-[10px] text-slate-400">
+                                အရင်း: <span class="text-slate-300">${formatNumber(item.capital)}</span> | 
+                                ရောင်းစျေး: <span class="text-amber-400 font-medium">${formatNumber(item.price)}</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="bg-slate-800 text-amber-400 font-bold px-2 py-1 rounded">Qty: ${item.qty}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 relative overflow-hidden">
+                        <!-- Card Header -->
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-100 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-user text-xs text-slate-400"></i> ${escapeHTML(order.customerName)}
+                                </h3>
+                                <p class="text-xxs text-slate-500 mt-0.5 flex items-center gap-1">
+                                    <i class="fa-regular fa-clock"></i> အော်ဒါချိန်: ${order.timestamp}
+                                </p>
+                            </div>
+                            <div class="flex space-x-1.5">
+                                <button onclick="printReceipt('${order.id}')" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 flex items-center justify-center transition touch-manipulation" title="Receipt">
+                                    <i class="fa-solid fa-print text-xs"></i>
+                                </button>
+                                <button onclick="deleteOrder('${order.id}')" class="w-7 h-7 rounded bg-slate-800 hover:bg-red-950/40 text-slate-500 hover:text-red-400 flex items-center justify-center transition border border-transparent hover:border-red-900/40 touch-manipulation" title="Delete">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card Products Nested List -->
+                        <div class="space-y-1.5 border-t border-b border-slate-800/80 py-3">
+                            ${itemsHtml}
+                        </div>
+
+                        <!-- Card Totals Summary -->
+                        <div class="grid grid-cols-3 gap-2 text-center text-xxs pt-1">
+                            <div>
+                                <p class="text-slate-500 uppercase font-semibold">TOTAL CAPITAL (ရင်း)</p>
+                                <p class="text-xs font-bold text-indigo-400 mt-0.5">${formatNumber(order.totalCapital)} MMK</p>
+                            </div>
+                            <div>
+                                <p class="text-slate-500 uppercase font-semibold">SELLING PRICE (ရောင်း)</p>
+                                <p class="text-xs font-bold text-amber-400 mt-0.5">${formatNumber(order.totalSales)} MMK</p>
+                            </div>
+                            <div>
+                                <p class="text-slate-500 uppercase font-semibold">ORDER PROFIT (မြတ်)</p>
+                                <p class="text-xs font-bold text-emerald-400 mt-0.5">+ ${formatNumber(order.totalProfit)} MMK</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Delete Order
+        function deleteOrder(orderId) {
+            orders = orders.filter(o => o.id !== orderId);
+            saveToLocalStorage();
+            renderOrders();
+            updateGlobalMetrics();
+            showToast("Order Deleted", "The customer invoice has been deleted.", "bg-amber-500", "fa-solid fa-trash-can");
+        }
+
+        // Real-Time Global Stats Computations
+        function updateGlobalMetrics() {
+            // Total Capital currently registered in system
+            const totalInventoryCapital = inventory.reduce((sum, p) => sum + p.capital, 0);
+            document.getElementById('stat-total-capital').innerText = formatNumber(totalInventoryCapital);
+            document.getElementById('stat-inventory-count').innerText = `${inventory.length} item${inventory.length !== 1 ? 's' : ''} registered`;
+
+            // Active transactional values
+            let totalSales = 0;
+            let totalSoldCapital = 0;
+            let totalItemsSold = 0;
+
+            orders.forEach(order => {
+                totalSales += order.totalSales;
+                totalSoldCapital += order.totalCapital;
+                order.items.forEach(item => totalItemsSold += item.qty);
+            });
+
+            const netProfit = totalSales - totalSoldCapital;
+            const profitMargin = totalSales > 0 ? Math.round((netProfit / totalSales) * 100) : 0;
+            const avgProfit = totalItemsSold > 0 ? Math.round(netProfit / totalItemsSold) : 0;
+
+            document.getElementById('stat-total-sales').innerText = formatNumber(totalSales);
+            document.getElementById('stat-orders-count').innerText = `${orders.length} transaction${orders.length !== 1 ? 's' : ''}`;
+
+            const profitEl = document.getElementById('stat-net-profit');
+            profitEl.innerText = formatNumber(netProfit);
+            if (netProfit < 0) {
+                profitEl.className = "text-lg sm:text-2xl font-extrabold text-red-400 tracking-tight";
+            } else {
+                profitEl.className = "text-lg sm:text-2xl font-extrabold text-emerald-400 tracking-tight";
+            }
+
+            document.getElementById('stat-profit-margin').innerText = `${profitMargin}%`;
+            document.getElementById('stat-avg-profit').innerText = formatNumber(avgProfit);
+        }
+
+        // Print Transaction Receipt Pattern
+        function printReceipt(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Print Invoice - ${order.customerName}</title>
+                    <style>
+                        body { font-family: 'Inter', sans-serif; padding: 30px; color: #1e293b; line-height: 1.5; }
+                        .receipt-card { max-width: 500px; margin: 0 auto; border: 1px solid #e2e8f0; padding: 25px; border-radius: 12px; }
+                        .header { text-align: center; border-bottom: 2px dashed #cbd5e1; padding-bottom: 15px; margin-bottom: 15px; }
+                        .shop-title { font-size: 20px; font-weight: bold; color: #0f766e; }
+                        .meta-info { font-size: 11px; color: #64748b; margin-top: 5px; }
+                        .customer-section { margin-bottom: 20px; }
+                        .customer-name { font-size: 15px; font-weight: bold; }
+                        .item-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+                        .item-table th { text-align: left; border-bottom: 1px solid #e2e8f0; padding: 8px 0; font-size: 12px; color: #64748b; }
+                        .item-table td { padding: 10px 0; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
+                        .totals-box { border-top: 2px dashed #cbd5e1; padding-top: 15px; margin-top: 15px; }
+                        .total-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+                        .total-grand { font-size: 16px; font-weight: bold; color: #0f766e; margin-top: 5px; }
+                        .footer { text-align: center; font-size: 11px; color: #94a3b8; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 15px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="receipt-card">
+                        <div class="header">
+                            <div class="shop-title">ShweSeller Online Store</div>
+                            <div class="meta-info">Sales Order Receipt (အော်ဒါပြေစာ)</div>
+                            <div class="meta-info">Date/Time: ${order.timestamp}</div>
+                        </div>
+                        <div class="customer-section">
+                            <span class="meta-info">CUSTOMER:</span>
+                            <div class="customer-name">${escapeHTML(order.customerName)}</div>
+                        </div>
+                        <table class="item-table">
+                            <thead>
+                                <tr>
+                                    <th>Item Details</th>
+                                    <th style="text-align: center;">Qty</th>
+                                    <th style="text-align: right;">Unit Price</th>
+                                    <th style="text-align: right;">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${order.items.map(i => `
+                                    <tr>
+                                        <td>
+                                            <strong>${escapeHTML(i.name)}</strong>
+                                            <div style="font-size:10px; color:#64748b;">Size: ${escapeHTML(i.size)} | Color: ${escapeHTML(i.color)}</div>
+                                        </td>
+                                        <td style="text-align: center;">${i.qty}</td>
+                                        <td style="text-align: right;">${formatNumber(i.price)} MMK</td>
+                                        <td style="text-align: right; font-weight:bold;">${formatNumber(i.price * i.qty)} MMK</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                        <div class="totals-box">
+                            <div class="total-row">
+                                <span style="color:#64748b;">Total Items:</span>
+                                <span>${order.items.reduce((s, i) => s + i.qty, 0)}</span>
+                            </div>
+                            <div class="total-row total-grand">
+                                <span>Total Amount (ကျသင့်ငွေ):</span>
+                                <span>${formatNumber(order.totalSales)} MMK</span>
+                            </div>
+                        </div>
+                        <div class="footer">
+                            <p>Thank you for buying with us! • ကျေးဇူးတင်ရှိပါသည်</p>
+                            <p style="font-size: 9px; margin-top: 5px; color: #cbd5e1;">Generated by ShweSeller</p>
+                        </div>
+                    </div>
+                    <script>
+                        window.onload = function() { window.print(); }
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        // Export data to CSV
+        function exportData() {
+            if (orders.length === 0 && inventory.length === 0) {
+                showToast("No Data", "There is no registered data to export.", "bg-amber-500", "fa-solid fa-triangle-exclamation");
+                return;
+            }
+
+            // Creating CSV Content
+            let csvContent = "data:text/csv;charset=utf-8,";
+            
+            // Inventory Sheet Block
+            csvContent += "=== INVENTORY LIST ===\n";
+            csvContent += "ID,Product Name,Size,Color,Capital,Selling Price,Profit\n";
+            inventory.forEach(p => {
+                csvContent += `"${p.id}","${p.name}","${p.size}","${p.color}",${p.capital},${p.price},${p.price - p.capital}\n`;
+            });
+
+            csvContent += "\n\n=== SALES LEDGER ===\n";
+            csvContent += "ID,Customer Name,Date,Total Capital,Total Sales,Total Profit\n";
+            orders.forEach(o => {
+                csvContent += `"${o.id}","${o.customerName}","${o.timestamp}",${o.totalCapital},${o.totalSales},${o.totalProfit}\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `shweseller_ledger_${Date.now()}.csv`);
+            document.body.appendChild(link); // Required for FF
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("Export Successful", "Data sheets exported to CSV.", "bg-emerald-500", "fa-solid fa-file-csv");
+        }
+
+        // Confirm Overlay Modal
+        function confirmReset() {
+            document.getElementById('confirm-overlay').classList.remove('hidden');
+            document.getElementById('confirm-overlay').classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-overlay').classList.add('hidden');
+            document.getElementById('confirm-overlay').classList.remove('flex');
+        }
+
+        // Complete Reset System Data
+        function resetSystemData() {
+            localStorage.clear();
+            inventory = [];
+            orders = [];
+            orderQuantities = {};
+
+            closeConfirmModal();
+            renderInventory();
+            renderOrderSelector();
+            updateOrderPreview();
+            renderOrders();
+            updateGlobalMetrics();
+
+            showToast("System Reset", "All data successfully purged.", "bg-red-500", "fa-solid fa-circle-check");
+        }
+
+        // Helper: Format Numbers with commas
+        function formatNumber(num) {
+            return Math.round(num).toLocaleString('en-US');
+        }
+
+        // Helper: Prevent HTML injection attacks safely
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // Custom Beautiful Toast Messaging system
+        function showToast(title, message, themeColorClass, iconClass) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const tTitle = document.getElementById('toast-title');
+            const tMsg = document.getElementById('toast-message');
+
+            // Reset dynamic classes
+            icon.className = `w-8 h-8 rounded-lg flex items-center justify-center text-white ${themeColorClass}`;
+            icon.innerHTML = `<i class="${iconClass}"></i>`;
+            
+            tTitle.innerText = title;
+            tMsg.innerText = message;
+
+            // Trigger Animation Slide In
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // Local Storage Methods
+        function saveToLocalStorage() {
+            localStorage.setItem('shweseller_inventory_v2', JSON.stringify(inventory));
+            localStorage.setItem('shweseller_orders_v2', JSON.stringify(orders));
+        }
+
+        function loadFromLocalStorage() {
+            const rawInv = localStorage.getItem('shweseller_inventory_v2');
+            const rawOrd = localStorage.getItem('shweseller_orders_v2');
+            
+            if (rawInv) inventory = JSON.parse(rawInv);
+            if (rawOrd) orders = JSON.parse(rawOrd);
+
+            // Fallback mock database items if completely empty to populate preview demo
+            if (inventory.length === 0 && orders.length === 0) {
+                inventory = [
+                    { id: 'p1', name: 'ပုလဲသြဇာ (Premium Pearl)', capital: 38000, price: 45000, size: '12', color: 'off_white' },
+                    { id: 'p2', name: 'Crystal Bracelet', capital: 22000, price: 28000, size: '8', color: 'Gray' },
+                    { id: 'p3', name: 'ပုလဲနားကပ်', capital: 29000, price: 35000, size: '8', color: 'off_white' },
+                    { id: 'p4', name: 'Magnet Locks', capital: 500, price: 1000, size: '_', color: '_' },
+                    { id: 'p5', name: 'Silk String Bundle', capital: 2000, price: 4000, size: '60"', color: '_' }
+                ];
+
+                orders = [
+                    {
+                        id: 'order_1',
+                        customerName: 'Shwe Yin Lin Latt',
+                        timestamp: '7/2/2026, 1:05:41 AM',
+                        items: [
+                            { id: 'p4', name: 'Magnet Locks', size: '_', color: '_', capital: 500, price: 1000, qty: 1 },
+                            { id: 'p1', name: 'ပုလဲသြဇာ (Premium Pearl)', size: '12', color: 'off_white', capital: 38000, price: 45000, qty: 1 },
+                            { id: 'p3', name: 'ပုလဲနားကပ်', size: '8', color: 'off_white', capital: 29000, price: 35000, qty: 1 }
+                        ],
+                        totalCapital: 67500,
+                        totalSales: 81000,
+                        totalProfit: 13500
+                    },
+                    {
+                        id: 'order_2',
+                        customerName: 'Ma Su Su',
+                        timestamp: '7/2/2026, 1:06:26 AM',
+                        items: [
+                            { id: 'p2', name: 'Crystal Bracelet', size: '8', color: 'Gray', capital: 22000, price: 28000, qty: 1 },
+                            { id: 'p1', name: 'ပုလဲသြဇာ (Premium Pearl)', size: '12', color: 'off_white', capital: 38000, price: 45000, qty: 1 }
+                        ],
+                        totalCapital: 60000,
+                        totalSales: 73000,
+                        totalProfit: 13000
+                    }
+                ];
+                saveToLocalStorage();
+            }
+        }
+    </script>
+</body>
+</html>
