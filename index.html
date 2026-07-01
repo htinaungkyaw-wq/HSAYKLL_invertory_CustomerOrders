@@ -36,7 +36,6 @@
 </head>
 <body class="min-h-full flex flex-col bg-gradient-to-tr from-slate-950 via-slate-900 to-indigo-950">
 
-    <!-- Header Navigation -->
     <header class="sticky top-0 z-40 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
             <div class="flex items-center space-x-3">
@@ -62,7 +61,6 @@
         </div>
     </header>
 
-    <!-- Main Content Grid -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
 
         <!-- STATS OVERVIEW CARDS -->
@@ -138,7 +136,6 @@
             </button>
         </nav>
 
-        <!-- TAB CONTENT 1: INVENTORY MANAGER -->
         <section id="inventory-tab" class="tab-pane space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 
@@ -224,11 +221,10 @@
             </div>
         </section>
 
-        <!-- TAB CONTENT 2: CUSTOMER ORDERS & MULTI-QTY SELECTOR -->
         <section id="orders-tab" class="tab-pane hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 
-                <!-- Order Builder (Page 2 Interactive Feature) -->
+                <!-- Order Builder -->
                 <div class="lg:col-span-5 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
                     <div class="flex items-center space-x-2 border-b border-slate-800 pb-3">
                         <i class="fa-solid fa-cart-plus text-amber-400 text-lg"></i>
@@ -242,7 +238,7 @@
                             <input type="text" id="o-customer" required placeholder="e.g., Ma Su Su" class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:ring-1 focus:ring-amber-500 outline-none transition">
                         </div>
 
-                        <!-- Qty Selector / Product Selection Cards (Touch-friendly/Mobile-friendly) -->
+                        <!-- Qty Selector / Product Selection Cards -->
                         <div>
                             <div class="flex justify-between items-center mb-1.5">
                                 <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Select Products & Quantities</label>
@@ -351,7 +347,6 @@
         </div>
     </div>
 
-    <!-- JAVASCRIPT SYSTEM CONTROLLER -->
     <script>
         // Core Storage States
         let inventory = [];
@@ -900,10 +895,12 @@
 
         // Complete Reset System Data
         function resetSystemData() {
-            localStorage.clear();
             inventory = [];
             orders = [];
             orderQuantities = {};
+            
+            // Save clean arrays to permanent storage & preserve the initialization flag
+            saveToLocalStorage();
 
             closeConfirmModal();
             renderInventory();
@@ -952,21 +949,22 @@
             }, 3500);
         }
 
-        // Local Storage Methods
         function saveToLocalStorage() {
             localStorage.setItem('shweseller_inventory_v2', JSON.stringify(inventory));
             localStorage.setItem('shweseller_orders_v2', JSON.stringify(orders));
+            localStorage.setItem('shweseller_initialized', 'true');
         }
 
         function loadFromLocalStorage() {
+            const initialized = localStorage.getItem('shweseller_initialized');
             const rawInv = localStorage.getItem('shweseller_inventory_v2');
             const rawOrd = localStorage.getItem('shweseller_orders_v2');
             
             if (rawInv) inventory = JSON.parse(rawInv);
             if (rawOrd) orders = JSON.parse(rawOrd);
 
-            // Fallback mock database items if completely empty to populate preview demo
-            if (inventory.length === 0 && orders.length === 0) {
+            // ONLY load default mock data on the absolute first run of the app
+            if (initialized !== 'true') {
                 inventory = [
                     { id: 'p1', name: 'ပုလဲသြဇာ (Premium Pearl)', capital: 38000, price: 45000, size: '12', color: 'off_white' },
                     { id: 'p2', name: 'Crystal Bracelet', capital: 22000, price: 28000, size: '8', color: 'Gray' },
